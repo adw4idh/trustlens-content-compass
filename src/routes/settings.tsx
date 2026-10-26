@@ -15,7 +15,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
-  const api = import.meta.env.VITE_ANALYSIS_API_URL as string | undefined;
+  const api = import.meta.env["VITE_ANALYSIS_API_URL"] as string | undefined;
   return (
     <div>
       <PageHeader title="Settings" description="Configuration and connection status." />

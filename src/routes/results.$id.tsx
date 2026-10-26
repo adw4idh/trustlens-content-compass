@@ -83,7 +83,7 @@ function ResultsPage() {
               <div className="font-medium text-foreground">Demonstration scoring rules</div>
               {SCORE_BANDS.map((b, i) => (
                 <div key={b.label} className={`flex justify-between ${b.label === band.label ? "font-semibold text-foreground" : ""}`}>
-                  <span>{b.min}–{i === 0 ? 100 : SCORE_BANDS[i - 1].min - 1}</span><span>{b.label}</span>
+                  <span>{b.min}–{i === 0 ? 100 : SCORE_BANDS[i - 1]!.min - 1}</span><span>{b.label}</span>
                 </div>
               ))}
             </div>

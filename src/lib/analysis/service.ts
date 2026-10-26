@@ -24,7 +24,7 @@ export function validateInput(input: AnalysisInput): string | null {
 }
 
 export async function analyzeContent(input: AnalysisInput): Promise<AnalysisResult> {
-  const api = import.meta.env.VITE_ANALYSIS_API_URL as string | undefined;
+  const api = import.meta.env["VITE_ANALYSIS_API_URL"] as string | undefined;
   if (api) {
     const res = await fetch(`${api}/analyze`, {
       method: "POST",

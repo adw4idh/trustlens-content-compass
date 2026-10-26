@@ -3,10 +3,10 @@ export type InputType = "text" | "url" | "image";
 
 export interface AnalysisInput {
   type: InputType;
-  text?: string;
-  url?: string;
-  imageName?: string;
-  imageDataUrl?: string;
+  text?: string | undefined;
+  url?: string | undefined;
+  imageName?: string | undefined;
+  imageDataUrl?: string | undefined;
 }
 
 export type ClaimStatus = "supported" | "contradicted" | "unverified";
