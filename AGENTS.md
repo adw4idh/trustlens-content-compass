@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Analysis logic lives in src/lib/analysis (service/types) separate from UI so a FastAPI backend can replace demo data via VITE_ANALYSIS_API_URL.
+- Demo history is stored in browser localStorage only.
