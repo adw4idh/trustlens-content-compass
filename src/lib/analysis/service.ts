@@ -1,92 +1,110 @@
+
+import { saveResult } from "./history";
 import type { AnalysisInput, AnalysisResult } from "./types";
 
 /**
- * Analysis service. Currently returns clearly labelled DEMO data.
- * To connect FastAPI later, set VITE_ANALYSIS_API_URL and POST the input to `${url}/analyze`,
- * returning an AnalysisResult with isDemo=false.
+ * Validates text, URL, or image input.
+ * Text analysis is currently supported by the real backend.
  */
 export function validateInput(input: AnalysisInput): string | null {
   if (input.type === "text") {
-    const t = input.text?.trim() ?? "";
-    if (!t) return "Please paste some content to analyze.";
-    if (t.length < 40) return "Please provide at least 40 characters for a meaningful analysis.";
+    const content = input.text?.trim() ?? "";
+
+    if (content.length < 10) {
+      return "Please provide at least 10 characters for a meaningful analysis.";
+    }
   }
+
   if (input.type === "url") {
     try {
-      const u = new URL(input.url?.trim() ?? "");
-      if (!/^https?:$/.test(u.protocol)) throw new Error();
+      const url = new URL(input.url?.trim() ?? "");
+
+      if (!/^https?:$/.test(url.protocol)) {
+        throw new Error("Invalid URL");
+      }
     } catch {
       return "Please enter a valid URL starting with http:// or https://";
     }
   }
-  if (input.type === "image" && !input.imageDataUrl) return "Please upload a screenshot image.";
+
+  if (input.type === "image" && !input.imageDataUrl) {
+    return "Please upload a screenshot image.";
+  }
+
   return null;
 }
 
-export async function analyzeContent(input: AnalysisInput): Promise<AnalysisResult> {
-  const api = import.meta.env["VITE_ANALYSIS_API_URL"] as string | undefined;
-  if (api) {
-    const res = await fetch(`${api}/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    if (!res.ok) throw new Error(`Analysis service error (${res.status})`);
-    return (await res.json()) as AnalysisResult;
-  }
-  await new Promise((r) => setTimeout(r, 1600));
-  return buildDemoResult(input);
-}
+export async function analyzeContent(
+  input: AnalysisInput
+): Promise<AnalysisResult> {
+  const api = "http://127.0.0.1:8000";
 
-function buildDemoResult(input: AnalysisInput): AnalysisResult {
-  let domain: string | null = null;
-  if (input.type === "url" && input.url) {
-    try { domain = new URL(input.url).hostname.replace(/^www\./, ""); } catch { /* ignore */ }
+  if (input.type !== "text") {
+    throw new Error(
+      "The real backend currently supports text analysis only. URL and image analysis are not implemented yet."
+    );
   }
-  const title =
-    input.type === "text"
-      ? (input.text ?? "").trim().split(/\s+/).slice(0, 9).join(" ") + "…"
-      : input.type === "url"
-        ? `Article from ${domain ?? "URL"}`
-        : `Screenshot: ${input.imageName ?? "image"}`;
 
-  return {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    isDemo: true,
-    title,
-    input: { type: input.type, text: input.text?.slice(0, 2000), url: input.url, imageName: input.imageName },
-    trustScore: 78,
-    sentiment: { positive: 32, negative: 18, neutral: 50 },
-    bias: {
-      level: "Moderate",
-      patterns: ["Emotionally charged adjectives", "Generalised statements", "One-sided framing"],
-      explanation:
-        "Some wording may lean toward one perspective, e.g. strong adjectives and few opposing viewpoints. This describes language patterns only — it does not determine the author's intentions.",
+  const content = input.text?.trim() ?? "";
+
+  if (content.length < 10) {
+    throw new Error(
+      "Please provide at least 10 characters for a meaningful analysis."
+    );
+  }
+
+  const res = await fetch(`${api}/analyze`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-    claims: [
-      { text: "Example claim: a statistic cited in the article.", status: "supported", explanation: "Demo result — verification not connected." },
-      { text: "Example claim: a quoted statement attributed to an official.", status: "unverified", explanation: "Demo result — verification not connected." },
-      { text: "Example claim: a causal relationship asserted without evidence.", status: "contradicted", explanation: "Demo result — verification not connected." },
-    ],
-    source: {
-      domain,
+    body: JSON.stringify({ text: content }),
+  });
+
+  if (!res.ok) {
+    let message = `Analysis service error (${res.status})`;
+
+    try {
+      const errorData = await res.json();
+      if (errorData.detail) {
+        message =
+          typeof errorData.detail === "string"
+            ? errorData.detail
+            : message;
+      }
+    } catch {
+      // Keep the default error message.
+    }
+
+    throw new Error(message);
+  }
+
+  const data = await res.json();
+
+  const result = {
+    id: data.id ?? crypto.randomUUID(),
+    createdAt: data.createdAt ?? new Date().toISOString(),
+    isDemo: false,
+    title: data.title ?? content.slice(0, 80),
+    input: data.input ?? {
+      type: "text",
+      text: content,
+    },
+    trustScore: data.trustScore ?? null,
+    sentiment: data.sentiment,
+    bias: data.bias ?? null,
+    claims: data.claims ?? [],
+    source: data.source ?? {
+      domain: null,
       reliability: null,
-      explanation: domain
-        ? "Source reliability unavailable — no reliability database is connected yet."
-        : "Source reliability unavailable — no source domain was provided.",
+      explanation: "Source reliability has not been assessed.",
     },
-    factors: [
-      { label: "Language patterns", impact: "neutral", detail: "Mostly informative tone with some persuasive phrasing." },
-      { label: "Sentiment indicators", impact: "positive", detail: "Sentiment is largely neutral, which typically suits factual reporting." },
-      { label: "Potentially biased wording", impact: "negative", detail: "A few emotionally loaded terms lowered the score." },
-      { label: "Claim verification results", impact: "neutral", detail: "Claims could not be checked — verification service not connected." },
-      { label: "Source information availability", impact: input.type === "url" ? "neutral" : "negative", detail: input.type === "url" ? "A domain was provided but not evaluated." : "No source domain was available." },
-    ],
-    related: [
-      { title: "Sample related article A", publisher: "Sample Publisher", summary: "Placeholder summary showing how related coverage will appear.", relevance: 86 },
-      { title: "Sample related article B", publisher: "Sample Publisher", summary: "Placeholder summary of an alternative perspective on the topic.", relevance: 71 },
-      { title: "Sample related article C", publisher: "Sample Publisher", summary: "Placeholder background explainer on the subject.", relevance: 58 },
-    ],
-  };
+    factors: data.factors ?? [],
+    related: data.related ?? [],
+  } as AnalysisResult;
+
+  // Save the result so the results page can retrieve it.
+  saveResult(result);
+
+  return result;
 }
