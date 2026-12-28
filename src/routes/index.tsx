@@ -6,28 +6,28 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Dashboard — TrustLens" },
-      { name: "description", content: "Analyze online content to understand its trustworthiness, sentiment, and potential bias." },
+      { name: "description", content: "Take a closer look at online content, claims, tone, and source reliability." },
       { property: "og:title", content: "TrustLens — See Beyond the Headlines" },
-      { property: "og:description", content: "AI-driven content trustworthiness and bias assessment." },
+      { property: "og:description", content: "A thoughtful way to evaluate online content." },
     ],
   }),
   component: Dashboard,
 });
 
 const features = [
-  { icon: Gauge, title: "Trust Score", text: "A single 0–100 indicator" },
-  { icon: Scale, title: "Bias & Sentiment", text: "Language pattern insights" },
-  { icon: Search, title: "Claim Checks", text: "Extracted key claims" },
-  { icon: ShieldCheck, title: "Explainable", text: "See why a result was given" },
+  { icon: Gauge, title: "Trust score", text: "A clear overall indicator" },
+  { icon: Scale, title: "Tone and bias", text: "What kind of language is used" },
+  { icon: Search, title: "Key claims", text: "The points worth checking" },
+  { icon: ShieldCheck, title: "Plain explanations", text: "Why the result looks that way" },
 ];
 
 function Dashboard() {
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-soft p-6 sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-wider text-indigo">See Beyond the Headlines.</p>
-        <h1 className="mt-2 text-3xl font-semibold text-navy sm:text-4xl">Welcome to TrustLens</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Analyze online content to understand its trustworthiness, sentiment, and potential bias.</p>
+      <section className="border-b border-border pb-7">
+        <p className="text-sm font-medium text-indigo">Good to have you here</p>
+        <h1 className="mt-2 max-w-2xl text-4xl leading-tight text-navy sm:text-5xl">Take a closer look at what you’re reading.</h1>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">Paste an article, add a link, or upload a screenshot. TrustLens helps you sort out the claims, tone, and context.</p>
       </section>
       <ContentInputCard />
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

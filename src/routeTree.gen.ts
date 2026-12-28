@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AnalyzeRouteImport } from './routes/analyze'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResultsIdRouteImport } from './routes/results.$id'
+import { Route as ResultsId_backup_before_source_displayRouteImport } from './routes/results.$id_backup_before_source_display'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +39,16 @@ const HistoryRoute = HistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -46,22 +59,34 @@ const ResultsIdRoute = ResultsIdRouteImport.update({
   path: '/results/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResultsId_backup_before_source_displayRoute =
+  ResultsId_backup_before_source_displayRouteImport.update({
+    id: '/results/$id_backup_before_source_display',
+    path: '/results/$id_backup_before_source_display',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/analyze': typeof AnalyzeRoute
   '/history': typeof HistoryRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/results/$id': typeof ResultsIdRoute
+  '/results/$id_backup_before_source_display': typeof ResultsId_backup_before_source_displayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/analyze': typeof AnalyzeRoute
   '/history': typeof HistoryRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/results/$id': typeof ResultsIdRoute
+  '/results/$id_backup_before_source_display': typeof ResultsId_backup_before_source_displayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,23 +94,46 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/analyze': typeof AnalyzeRoute
   '/history': typeof HistoryRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/results/$id': typeof ResultsIdRoute
+  '/results/$id_backup_before_source_display': typeof ResultsId_backup_before_source_displayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/analyze' | '/history' | '/settings' | '/results/$id'
+    | '/'
+    | '/about'
+    | '/analyze'
+    | '/history'
+    | '/login'
+    | '/register'
+    | '/settings'
+    | '/results/$id'
+    | '/results/$id_backup_before_source_display'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/analyze' | '/history' | '/settings' | '/results/$id'
+  to:
+    | '/'
+    | '/about'
+    | '/analyze'
+    | '/history'
+    | '/login'
+    | '/register'
+    | '/settings'
+    | '/results/$id'
+    | '/results/$id_backup_before_source_display'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/analyze'
     | '/history'
+    | '/login'
+    | '/register'
     | '/settings'
     | '/results/$id'
+    | '/results/$id_backup_before_source_display'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -93,8 +141,11 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AnalyzeRoute: typeof AnalyzeRoute
   HistoryRoute: typeof HistoryRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRoute
   ResultsIdRoute: typeof ResultsIdRoute
+  ResultsId_backup_before_source_displayRoute: typeof ResultsId_backup_before_source_displayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -127,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -141,6 +206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/results/$id_backup_before_source_display': {
+      id: '/results/$id_backup_before_source_display'
+      path: '/results/$id_backup_before_source_display'
+      fullPath: '/results/$id_backup_before_source_display'
+      preLoaderRoute: typeof ResultsId_backup_before_source_displayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -149,8 +221,12 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AnalyzeRoute: AnalyzeRoute,
   HistoryRoute: HistoryRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRoute,
   ResultsIdRoute: ResultsIdRoute,
+  ResultsId_backup_before_source_displayRoute:
+    ResultsId_backup_before_source_displayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

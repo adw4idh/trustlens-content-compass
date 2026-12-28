@@ -1,10 +1,11 @@
 
 import { saveResult } from "./history";
 import type { AnalysisInput, AnalysisResult } from "./types";
+import { authenticatedFetch } from "@/lib/auth/service";
 
 /**
  * Validates text, URL, or image input.
- * Text analysis is currently supported by the real backend.
+ * Text and URL analysis use the authenticated backend.
  */
 export function validateInput(input: AnalysisInput): string | null {
   if (input.type === "text") {
@@ -19,7 +20,7 @@ export function validateInput(input: AnalysisInput): string | null {
     try {
       const url = new URL(input.url?.trim() ?? "");
 
-      if (!/^https?:$/.test(url.protocol)) {
+      if (!["http:", "https:"].includes(url.protocol)) {
         throw new Error("Invalid URL");
       }
     } catch {
@@ -37,28 +38,50 @@ export function validateInput(input: AnalysisInput): string | null {
 export async function analyzeContent(
   input: AnalysisInput
 ): Promise<AnalysisResult> {
-  const api = "http://127.0.0.1:8000";
+  const content =
+    input.type === "text"
+      ? input.text?.trim() ?? ""
+      : input.type === "url"
+        ? input.url?.trim() ?? ""
+        : "";
 
-  if (input.type !== "text") {
+  let requestBody: { text?: string; url?: string };
+
+  if (input.type === "text") {
+    if (content.length < 10) {
+      throw new Error(
+        "Please provide at least 10 characters for a meaningful analysis."
+      );
+    }
+
+    requestBody = { text: content };
+  } else if (input.type === "url") {
+    try {
+      const parsedUrl = new URL(content);
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        throw new Error("Invalid URL");
+      }
+    } catch {
+      throw new Error(
+        "Please enter a valid article URL starting with http:// or https://"
+      );
+    }
+
+    requestBody = { url: content };
+  } else {
     throw new Error(
-      "The real backend currently supports text analysis only. URL and image analysis are not implemented yet."
+      "Screenshot analysis is not implemented yet. Please paste the article text or enter an article URL."
     );
   }
 
-  const content = input.text?.trim() ?? "";
-
-  if (content.length < 10) {
-    throw new Error(
-      "Please provide at least 10 characters for a meaningful analysis."
-    );
-  }
-
-  const res = await fetch(`${api}/analyze`, {
+  // Send the user's login token with the analysis request.
+  const res = await authenticatedFetch("/analyze", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ text: content }),
+    body: JSON.stringify(requestBody),
   });
 
   if (!res.ok) {
@@ -66,6 +89,7 @@ export async function analyzeContent(
 
     try {
       const errorData = await res.json();
+
       if (errorData.detail) {
         message =
           typeof errorData.detail === "string"
@@ -74,6 +98,10 @@ export async function analyzeContent(
       }
     } catch {
       // Keep the default error message.
+    }
+
+    if (res.status === 401) {
+      throw new Error("Your session may have expired. Please log in again.");
     }
 
     throw new Error(message);
@@ -87,12 +115,26 @@ export async function analyzeContent(
     isDemo: false,
     title: data.title ?? content.slice(0, 80),
     input: data.input ?? {
-      type: "text",
+      type: input.type,
       text: content,
     },
     trustScore: data.trustScore ?? null,
     sentiment: data.sentiment,
-    bias: data.bias ?? null,
+    bias: data.bias
+      ? {
+          level:
+            data.bias.level === "high"
+              ? "High"
+              : data.bias.level === "moderate"
+                ? "Moderate"
+                : "Low",
+          patterns: (data.bias.indicators ?? []).flatMap(
+            (indicator: { type?: string; examples?: string[] }) =>
+              indicator.examples ?? []
+          ),
+          explanation: data.bias.explanation ?? "",
+        }
+      : null,
     claims: data.claims ?? [],
     source: data.source ?? {
       domain: null,

@@ -23,5 +23,12 @@ export interface AnalysisResult {
   claims: { text: string; status: ClaimStatus; explanation: string; sourceUrl?: string }[];
   source: { domain: string | null; reliability: number | null; explanation: string };
   factors: { label: string; impact: "positive" | "negative" | "neutral"; detail: string }[];
-  related: { title: string; publisher: string; summary: string; relevance: number; url?: string }[];
+  related: {
+    title: string;
+    publisher: string;
+    summary: string;
+    relevance: number;
+    url?: string;
+    sourceType?: string;
+  }[];
 }

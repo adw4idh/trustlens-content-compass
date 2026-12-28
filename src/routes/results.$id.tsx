@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   ResponsiveContainer,
@@ -39,13 +39,13 @@ import type { AnalysisResult, ClaimStatus } from "@/lib/analysis/types";
 export const Route = createFileRoute("/results/$id")({
   head: () => ({
     meta: [
-      { title: "Analysis Results — TrustLens" },
+      { title: "Analysis Results â€” TrustLens" },
       {
         name: "description",
         content:
           "Trust score, sentiment, bias, claims and source reliability for analyzed content.",
       },
-      { property: "og:title", content: "Analysis Results — TrustLens" },
+      { property: "og:title", content: "Analysis Results â€” TrustLens" },
       {
         property: "og:description",
         content: "Explainable trustworthiness assessment of online content.",
@@ -91,7 +91,7 @@ function ResultsPage() {
     return (
       <div className="flex items-center justify-center py-24 text-muted-foreground">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        Loading results…
+        Loading resultsâ€¦
       </div>
     );
   }
@@ -175,7 +175,7 @@ function ResultsPage() {
               Print / Save PDF
             </Button>
 
-            <Button asChild className="bg-brand">
+            <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
               <Link to="/analyze">
                 <RotateCcw className="mr-1 h-4 w-4" />
                 Analyze another
@@ -226,7 +226,7 @@ function ResultsPage() {
                       }`}
                     >
                       <span>
-                        {b.min}–
+                        {b.min}â€“
                         {i === 0
                           ? 100
                           : SCORE_BANDS[i - 1]!.min - 1}
@@ -363,7 +363,7 @@ function ResultsPage() {
           badge={
             result.isDemo ? (
               <DemoBadge>
-                Demo result — verification not connected
+                Demo result â€” verification not connected
               </DemoBadge>
             ) : null
           }
@@ -527,6 +527,46 @@ function ResultsPage() {
                   <p className="mt-1 flex-1 text-sm text-muted-foreground">
                     {a.summary}
                   </p>
+
+                  <div className="mt-3 text-xs text-muted-foreground">
+                    {["fact_check", "factcheck", "google_fact_check", "google fact check"].includes(
+                      (a.sourceType ?? "").toLowerCase()
+                    ) ? (
+                      <span>
+                        Published fact-check — examine the original review,
+                        its verdict, and supporting evidence.
+                      </span>
+                    ) : ["news", "gdelt"].includes(
+                      (a.sourceType ?? "").toLowerCase()
+                    ) ? (
+                      <span>
+                        Related news coverage — useful for context,
+                        but not independent proof of the claim.
+                      </span>
+                    ) : [
+                        "research",
+                        "crossref",
+                        "europe_pmc",
+                        "europe pmc",
+                        "scholarly_article",
+                        "biomedical_research",
+                      ].includes((a.sourceType ?? "").toLowerCase()) ? (
+                      <span>
+                        Research reference — examine the findings
+                        and their relevance to the claim.
+                      </span>
+                    ) : (a.sourceType ?? "").toLowerCase() === "supplementary_reference" ? (
+                      <span>
+                        Supplementary reference — not a fact-check
+                        or proof of the claim.
+                      </span>
+                    ) : (
+                      <span>
+                        Related source — assess its relevance and evidence
+                        before drawing a conclusion.
+                      </span>
+                    )}
+                  </div>
 
                   <div className="mt-3">
                     <div className="flex justify-between text-xs text-muted-foreground">

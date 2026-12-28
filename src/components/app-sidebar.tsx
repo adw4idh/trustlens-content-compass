@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, ScanSearch, History, Info, Settings, ShieldCheck, Sparkles } from "lucide-react";
+import { LayoutDashboard, ScanSearch, History, Info, Settings, ShieldCheck } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -27,8 +27,8 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="leading-tight">
-              <div className="font-display text-lg font-semibold text-sidebar-accent-foreground">TrustLens</div>
-              <div className="text-xs text-sidebar-foreground/70">See Beyond the Headlines.</div>
+              <div className="font-display text-xl font-medium text-sidebar-accent-foreground">TrustLens</div>
+              <div className="text-xs text-sidebar-foreground/70">Read with context</div>
             </div>
           )}
         </div>
@@ -53,8 +53,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent px-2 py-2 text-xs text-sidebar-foreground">
-              <Sparkles className="h-4 w-4 shrink-0 text-sidebar-primary" />
-              {!collapsed && <span>AI-Powered Content Analysis</span>}
+              <ShieldCheck className="h-4 w-4 shrink-0 text-sidebar-primary" />
+              {!collapsed && <span>Built for careful reading</span>}
             </div>
           </SidebarMenuItem>
         </SidebarMenu>

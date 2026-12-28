@@ -42,3 +42,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local account database
+/backend/trustlens_users.db

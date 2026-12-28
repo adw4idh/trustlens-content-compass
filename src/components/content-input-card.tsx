@@ -149,7 +149,7 @@ export function ContentInputCard() {
           <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste the news article or content you want to analyze…"
+            placeholder="Paste the article or post you’d like to examine…"
             className="min-h-56 resize-y text-base"
           />
 
@@ -172,7 +172,7 @@ export function ContentInputCard() {
           />
 
           <p className="mt-2 text-xs text-muted-foreground">
-            URL analysis is not yet supported by the current backend.
+            Public article links work best for this check.
           </p>
         </TabsContent>
 
@@ -257,24 +257,23 @@ export function ContentInputCard() {
           size="lg"
           onClick={submit}
           disabled={loading}
-          className="bg-brand h-12 px-6 text-base"
+          className="h-12 px-6 text-base"
         >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Analyzing…
+              Checking the content…
             </>
           ) : (
             <>
               <ScanSearch className="mr-2 h-4 w-4" />
-              Analyze Content
+              Check this content
             </>
           )}
         </Button>
 
         <p className="text-xs text-muted-foreground">
-          Analysis results depend on the available content and verification
-          sources.
+          Results are strongest when the original content and sources are available.
         </p>
       </div>
     </div>
